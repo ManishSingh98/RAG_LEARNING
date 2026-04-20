@@ -50,7 +50,9 @@ if __name__ == '__main__':
 
     # 6. Prompt
     prompt = ChatPromptTemplate.from_template("""
-                Answer the question based only on the context below:
+                You are a helpful assistant.
+                Answer the question ONLY using the context below.
+                If the answer is not present, say "I don't know".
                 
                 Context:
                 {context}
