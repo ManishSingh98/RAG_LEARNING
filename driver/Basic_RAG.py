@@ -1,20 +1,19 @@
 from dotenv import load_dotenv
+import os
 
-from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
-from langchain_chroma import Chroma
 from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from langchain_core.embeddings import FakeEmbeddings
+from langchain_chroma import Chroma
+
+from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
+
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
-# from google.genai import models
-# from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_core.embeddings import FakeEmbeddings
 
-
-if __name__ == '__main__':
-    load_dotenv()
-
+def create_vector_db(embeddings):
     # 1. Load documents
     loader = TextLoader("/Users/manishsingh/Desktop/RAG_LEARNING/resource/my_notes.txt")
     documents = loader.load()
@@ -24,9 +23,24 @@ if __name__ == '__main__':
     docs = splitter.split_documents(documents)
 
     # 3. Create embeddings + vector DB
-    embeddings = FakeEmbeddings(size=384)
+    Chroma.from_documents(docs, embeddings, persist_directory="./chroma_db")
 
-    vectorstore = Chroma.from_documents(docs, embeddings)
+
+if __name__ == '__main__':
+    load_dotenv()
+
+    embeddings = FakeEmbeddings(size=384)
+    vector_db_path = "./chroma_db"
+
+    if not os.path.exists(vector_db_path):
+        print("Creating chroma db")
+        create_vector_db(embeddings)
+
+    print("Reading Vector db")
+    vectorstore = Chroma(
+        persist_directory=vector_db_path,
+        embedding_function=embeddings
+    )
 
     # 4. LLM
     llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
