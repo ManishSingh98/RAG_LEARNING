@@ -3,12 +3,11 @@ import os
 
 from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
-from langchain_core.embeddings import FakeEmbeddings
 from langchain_chroma import Chroma
 
 from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
-
+from langchain_community.embeddings import HuggingFaceEmbeddings
+# from langchain_huggingface import HuggingFaceEmbeddings
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
@@ -29,7 +28,12 @@ def create_vector_db(embeddings):
 if __name__ == '__main__':
     load_dotenv()
 
-    embeddings = FakeEmbeddings(size=384)
+
+    embeddings = HuggingFaceEmbeddings(
+        model_name="all-MiniLM-L6-v2",
+        model_kwargs={"device": "cpu"}  # safe default
+    )
+
     vector_db_path = "./chroma_db"
 
     if not os.path.exists(vector_db_path):
